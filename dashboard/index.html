@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Launch Radar — pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="mark" aria-hidden="true"><span></span></div>
+    <div>
+      <h1>Token Launch Radar</h1>
+      <p class="sub">Protocols that record no token yet, ranked by what a token would be worth if priced like the ones that already trade.</p>
+    </div>
+  </div>
+  <div class="meta" id="meta"></div>
+</header>
+
+<section class="strip" id="strip" aria-label="Calibration from protocols whose token already trades"></section>
+
+<section class="controls" aria-label="Filter and sort the board">
+  <label class="ctl grow">Search
+    <input id="q" type="search" placeholder="name, slug, chain..." autocomplete="off">
+  </label>
+  <label class="ctl">Category
+    <select id="category"><option value="">All categories</option></select>
+  </label>
+  <label class="ctl">Chain
+    <select id="chain"><option value="">All chains</option></select>
+  </label>
+  <label class="ctl">Min TVL
+    <select id="mintvl">
+      <option value="0">Any</option>
+      <option value="10000000">$10M+</option>
+      <option value="50000000">$50M+ (watchlist floor)</option>
+      <option value="100000000">$100M+</option>
+      <option value="500000000">$500M+</option>
+    </select>
+  </label>
+  <label class="ctl check"><input id="watchonly" type="checkbox"> Watchlist only</label>
+  <div class="count" id="count"></div>
+</section>
+
+<main class="layout">
+  <section class="board" aria-label="Ranked board">
+    <table>
+      <thead>
+        <tr>
+          <th class="num sortable" data-sort="rank">Rank</th>
+          <th class="sortable" data-sort="name">Protocol</th>
+          <th>Category</th>
+          <th class="num sortable" data-sort="implied_value_usd">Implied value</th>
+          <th class="barcell">Relative</th>
+          <th class="num sortable" data-sort="tvl_usd">TVL</th>
+          <th class="num sortable" data-sort="change_7d">7d</th>
+          <th class="num sortable" data-sort="multiple">x TVL</th>
+          <th>Confidence</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="hint">Click a row for the model breakdown and farm plan. Click a column header to sort.</p>
+  </section>
+
+  <aside class="detail" id="detail" aria-label="Protocol detail"></aside>
+</main>
+
+<section class="method" id="method">
+  <h2>How the implied value is built</h2>
+  <p class="formula">implied value = TVL x base multiple (category) x growth factor x age factor x chain factor</p>
+  <div class="method-grid">
+    <div>
+      <h3>Base multiple, calibrated not guessed</h3>
+      <p id="calibration"></p>
+    </div>
+    <div>
+      <h3>Growth, age, breadth</h3>
+      <p>Growth factor is 1 + clamp(7d change, -30%, +60%) x 0.5, so momentum moves value but one hot week cannot outrank years of TVL. Age factor is a mild log curve over days tracked with no token recorded (0.85-1.25): survival is evidence, with diminishing returns. Chain factor adds 1% per extra chain, capped at +10%.</p>
+    </div>
+    <div>
+      <h3>Who is on the board, who is not</h3>
+      <p>Every watchlist protocol (TVL at or above the floor, no token recorded, not a wrapped or staked product) is included, plus the strongest pre-token protocols below the floor, marked <span class="badge early">early</span>. Protocols whose token already trades are never ranked; they only calibrate the model, in the strip above. Bridges, liquid staking, CEX and wrapped products are excluded as derivatives of tokens that exist.</p>
+    </div>
+    <div>
+      <h3>Reading the number</h3>
+      <p>Implied value is a pricing yardstick, not a prediction that a token will launch or a promise of an airdrop. Confidence reflects TVL depth only. Farm plans assume points-style eligibility may reward real, sustained usage; size them to money you can leave parked, and never chase a plan whose cost exceeds a plausible reward.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p id="foot"></p>
+</footer>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
